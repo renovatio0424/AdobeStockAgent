@@ -17,7 +17,15 @@ from config import REVIEW_QUEUE_FILE
 
 
 async def save_to_queue_node(state: ImagePipelineState) -> ImagePipelineState:
+    from langgraph.config import get_config
     queue = ImageReviewQueue(queue_file=REVIEW_QUEUE_FILE)
+
+    try:
+        config = get_config()
+        thread_id = config.get("configurable", {}).get("thread_id", "")
+    except Exception:
+        thread_id = ""
+
     draft_id = queue.add(
         image_path=state["image_path"],
         guarded_prompt=state["guarded_prompt"],
@@ -27,6 +35,7 @@ async def save_to_queue_node(state: ImagePipelineState) -> ImagePipelineState:
         asset_type=state["asset_type"],
         track=state["track"],
         revision_history=state.get("revision_history", []),
+        thread_id=thread_id,
     )
     return {**state, "draft_id": draft_id}
 

@@ -21,12 +21,13 @@ class ImageReviewQueue:
 
     def add(self, image_path: str, guarded_prompt: str, title: str,
             keywords: list, category: str, asset_type: str, track: str,
-            revision_history: list = None) -> str:
+            revision_history: list = None, thread_id: str = None) -> str:
         draft_id = str(uuid.uuid4())[:8]
         items = self._read()
         items.append({
             "draft_id": draft_id,
             "track": track,
+            "thread_id": thread_id or "",
             "image_path": image_path,
             "guarded_prompt": guarded_prompt,
             "title": title,
