@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.pyc
+*.pyo
+generated_images/*.png
+generated_images/*.jpg
+review_queue/queue.json
+upload_log.json
+.pytest_cache/
