@@ -1,0 +1,12 @@
+version: "3.9"
+services:
+  adobe-stock-agent:
+    build: .
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+      - REPLICATE_API_TOKEN=${REPLICATE_API_TOKEN}
+      - ADOBE_STOCK_API_KEY=${ADOBE_STOCK_API_KEY}
+    volumes:
+      - ./generated_images:/app/generated_images
+      - ./review_queue:/app/review_queue
