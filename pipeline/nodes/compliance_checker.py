@@ -3,6 +3,7 @@ from langchain_core.messages import HumanMessage
 from pipeline.state import ImagePipelineState
 from pipeline.llm_router import get_llm, LLMTask
 from tools.image_utils import check_resolution
+from config import MIN_RESOLUTION_MP
 
 ANATOMY_CHECK_PROMPT = """이 이미지 프롬프트가 사람이나 동물을 포함하나요?
 포함한다면 해부학적 오류(손가락 개수 이상, 얼굴 변형 등)가 의심되나요?
@@ -15,7 +16,7 @@ async def compliance_checker_node(state: ImagePipelineState) -> ImagePipelineSta
     image_path = state["image_path"]
     issues = []
 
-    resolution_result = check_resolution(image_path)
+    resolution_result = check_resolution(image_path, min_mp=MIN_RESOLUTION_MP)
     with Image.open(image_path) as img:
         resolution = img.size
 

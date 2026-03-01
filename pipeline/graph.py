@@ -1,7 +1,6 @@
 import uuid
 from langgraph.graph import StateGraph, END
 from langgraph.checkpoint.memory import MemorySaver
-from langgraph.types import interrupt
 
 from pipeline.state import ImagePipelineState, get_initial_state
 from pipeline.nodes.trend_researcher import trend_researcher_node
@@ -40,17 +39,10 @@ async def save_to_queue_node(state: ImagePipelineState) -> ImagePipelineState:
     return {**state, "draft_id": draft_id}
 
 
-async def human_review_gate(state: ImagePipelineState) -> ImagePipelineState:
-    interrupt({
-        "message": "이미지를 검토하고 결정해주세요.",
-        "draft_id": state["draft_id"],
-        "image_path": state["image_path"],
-        "title": state["title"],
-        "prompt": state["guarded_prompt"],
-        "regeneration_count": state["regeneration_count"],
-        "actions": ["approve", "reject", "regenerate (피드백 입력)"],
-    })
-    return state  # pragma: no cover
+def human_review_gate(state: ImagePipelineState) -> ImagePipelineState:
+    """Human review gate — 이 노드 직전에 interrupt_before로 인터럽트됩니다.
+    재개 전에 state['review_status']를 update_state()로 설정해야 합니다."""
+    return state
 
 
 def route_entry(state: ImagePipelineState) -> str:
@@ -123,4 +115,7 @@ def build_graph():
     builder.add_edge("adobe_stock_uploader", END)
 
     checkpointer = MemorySaver()
-    return builder.compile(checkpointer=checkpointer)
+    return builder.compile(
+        checkpointer=checkpointer,
+        interrupt_before=["human_review_gate"],
+    )

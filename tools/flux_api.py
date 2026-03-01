@@ -1,8 +1,10 @@
 # tools/flux_api.py
+import io
 import os
 import uuid
 import requests
 import replicate
+from PIL import Image
 from config import REPLICATE_API_TOKEN
 
 os.environ["REPLICATE_API_TOKEN"] = REPLICATE_API_TOKEN
@@ -38,9 +40,11 @@ def generate_image(
     response.raise_for_status()
 
     os.makedirs(output_dir, exist_ok=True)
-    filename = f"generated_{uuid.uuid4().hex[:8]}.png"
+    filename = f"generated_{uuid.uuid4().hex[:8]}.jpg"
     filepath = os.path.join(output_dir, filename)
-    with open(filepath, "wb") as f:
-        f.write(response.content)
+
+    # Adobe Stock은 JPEG를 요구함 (투명 배경 벡터용 PNG 제외)
+    img = Image.open(io.BytesIO(response.content)).convert("RGB")
+    img.save(filepath, "JPEG", quality=95)
 
     return filepath

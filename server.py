@@ -3,8 +3,6 @@ import uuid
 from mcp.server import Server
 from mcp.server.stdio import stdio_server
 from mcp import types
-from langgraph.types import Command
-
 from pipeline.graph import build_graph
 from pipeline.state import get_initial_state
 from review_queue.manager import ImageReviewQueue
@@ -135,10 +133,8 @@ async def call_tool(name: str, arguments: dict) -> list[types.TextContent]:
 
         config = {"configurable": {"thread_id": thread_id}}
         try:
-            await _graph.ainvoke(
-                Command(resume={"review_status": "approved"}),
-                config,
-            )
+            _graph.update_state(config, {"review_status": "approved"})
+            await _graph.ainvoke(None, config)
             return [types.TextContent(type="text", text=f"{draft_id} 승인 완료. Adobe Stock 업로드 완료.")]
         except Exception as e:
             return [types.TextContent(type="text", text=f"업로드 실패: {e}")]
@@ -164,10 +160,8 @@ async def call_tool(name: str, arguments: dict) -> list[types.TextContent]:
 
         config = {"configurable": {"thread_id": thread_id}}
         try:
-            await _graph.ainvoke(
-                Command(resume={"review_status": "regenerate", "feedback": feedback}),
-                config,
-            )
+            _graph.update_state(config, {"review_status": "regenerate", "feedback": feedback})
+            await _graph.ainvoke(None, config)
             return [types.TextContent(type="text", text=f"{draft_id} 피드백 반영 재생성 시작됨.")]
         except Exception as e:
             return [types.TextContent(type="text", text=f"재생성 실패: {e}")]
