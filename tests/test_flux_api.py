@@ -1,9 +1,14 @@
+import io
 from unittest.mock import patch, MagicMock
+
+from PIL import Image
 from tools.flux_api import generate_image
 
 def test_generate_image_returns_path(tmp_path):
     mock_output = ["https://example.com/image.png"]
-    mock_image_bytes = b"\x89PNG\r\n\x1a\n" + b"\x00" * 100
+    buffer = io.BytesIO()
+    Image.new("RGB", (10, 10), color="white").save(buffer, format="JPEG")
+    mock_image_bytes = buffer.getvalue()
 
     with patch("replicate.run", return_value=mock_output), \
          patch("requests.get") as mock_get:
@@ -12,7 +17,7 @@ def test_generate_image_returns_path(tmp_path):
             prompt="Abstract blue geometric pattern",
             output_dir=str(tmp_path),
         )
-    assert result.endswith(".png")
+    assert result.endswith(".jpg")
     assert "generated_" in result
 
 def test_generate_image_raises_on_empty_output():

@@ -14,11 +14,21 @@ class LLMTask(Enum):
     METADATA_GENERATOR = "metadata_generator"
 
 
+def _build_trend_researcher():
+    if GOOGLE_API_KEY:
+        return ChatGoogleGenerativeAI(
+            model="gemini-2.0-flash",
+            google_api_key=GOOGLE_API_KEY,
+        )
+    # Fallback to Claude when Google key is unavailable
+    return ChatAnthropic(
+        model="claude-haiku-4-5-20251001",
+        api_key=ANTHROPIC_API_KEY,
+    )
+
+
 _LLM_MAP = {
-    LLMTask.TREND_RESEARCHER: lambda: ChatGoogleGenerativeAI(
-        model="gemini-2.0-flash",
-        google_api_key=GOOGLE_API_KEY,
-    ),
+    LLMTask.TREND_RESEARCHER: _build_trend_researcher,
     LLMTask.PROMPT_GENERATOR: lambda: ChatAnthropic(
         model="claude-sonnet-4-6",
         api_key=ANTHROPIC_API_KEY,
